@@ -1,0 +1,8 @@
+.env
+data/
+familias_afectadas.db
+familias_afectadas.db-shm
+familias_afectadas.db-wal
+uploads/
+__pycache__/
+*.py[cod]

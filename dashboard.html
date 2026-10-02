@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f3f2ec">
+    <title>Dashboard | Familias afectadas</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #202925;
+            --muted: #69746e;
+            --paper: #f3f2ec;
+            --panel: #fffefa;
+            --line: #d9ddd5;
+            --green: #285d4b;
+            --green-dark: #1c4437;
+            --lime: #d6e779;
+            --coral: #c4654d;
+            --gold: #d39233;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: "Aptos", "Segoe UI", sans-serif;
+            line-height: 1.45;
+        }
+
+        button, input, select { font: inherit; }
+
+        .page { width: min(100% - 48px, 1280px); margin: 0 auto; padding: 28px 0 56px; }
+
+        .masthead {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .brand { display: flex; align-items: center; gap: 11px; font-size: 13px; font-weight: 800; }
+        .brand-mark { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 9px; background: var(--green); color: var(--lime); font-size: 20px; }
+        .back-link { color: var(--green); font-size: 13px; font-weight: 700; text-underline-offset: 3px; }
+
+        .intro {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 32px 0 24px;
+        }
+
+        .eyebrow { margin: 0 0 7px; color: var(--coral); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+        h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 38px; font-weight: 500; line-height: 1.1; }
+        .intro p:last-child { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+
+        .actions { display: flex; flex: 0 0 auto; gap: 9px; }
+        .button {
+            display: inline-flex;
+            min-height: 42px;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 9px 14px;
+            border: 1px solid var(--green);
+            border-radius: 5px;
+            background: transparent;
+            color: var(--green-dark);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .button:hover { background: #e6ece4; }
+        .button.primary { background: var(--green); color: white; }
+        .button.primary:hover { background: var(--green-dark); }
+        .button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgb(211 146 51 / 40%); outline-offset: 2px; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .stat {
+            min-height: 112px;
+            padding: 16px 18px;
+            border: 1px solid var(--line);
+            border-top: 3px solid var(--green);
+            border-radius: 6px;
+            background: var(--panel);
+        }
+
+        .stat:nth-child(2) { border-top-color: var(--coral); }
+        .stat:nth-child(3) { border-top-color: var(--gold); }
+        .stat:nth-child(4) { border-top-color: #7087a1; }
+        .stat:nth-child(5) { border-top-color: var(--coral); }
+        .stat-label { margin: 0; color: var(--muted); font-size: 12px; font-weight: 700; }
+        .stat-value { margin: 8px 0 0; font-family: Georgia, "Times New Roman", serif; font-size: 34px; line-height: 1; }
+
+        .analysis {
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+            gap: 26px;
+            padding: 21px 0 24px;
+            border-top: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
+        }
+
+        h2 { margin: 0; font-size: 15px; font-weight: 800; }
+        .panel-note { margin: 4px 0 18px; color: var(--muted); font-size: 12px; }
+        .bar-list { display: grid; gap: 13px; }
+        .bar-row { display: grid; grid-template-columns: minmax(105px, 145px) 1fr 28px; align-items: center; gap: 12px; font-size: 12px; }
+        .bar-label { color: #39443e; }
+        .bar-track { height: 10px; overflow: hidden; border-radius: 2px; background: #e4e7df; }
+        .bar-fill { height: 100%; min-width: 0; background: var(--green); transition: width .25s ease; }
+        .bar-row:nth-child(2) .bar-fill { background: var(--gold); }
+        .bar-row:nth-child(3) .bar-fill { background: var(--coral); }
+        .bar-value { text-align: right; font-weight: 700; }
+        .help-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 18px; margin: 0; padding: 0; list-style: none; }
+        .help-summary li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+        .help-summary strong { color: var(--green-dark); }
+
+        .records { padding-top: 24px; }
+        .records-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+        .records-heading p { margin: 0; color: var(--muted); font-size: 12px; }
+        .filters { display: grid; grid-template-columns: minmax(220px, 1.6fr) repeat(4, minmax(140px, .8fr)); gap: 9px; margin-bottom: 13px; }
+        .filters input, .filters select { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid #cbd1c9; border-radius: 4px; background: var(--panel); color: var(--ink); font-size: 12px; }
+
+        .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+        thead { background: #e9eee5; }
+        th { padding: 11px 12px; color: #3d4d42; font-size: 11px; font-weight: 800; white-space: nowrap; }
+        td { max-width: 240px; padding: 11px 12px; border-top: 1px solid #e7e9e2; color: #39443e; vertical-align: top; }
+        tbody tr:hover { background: #f8f9f4; }
+        .status { display: inline-block; padding: 4px 7px; border-radius: 3px; background: #f7e4de; color: #854633; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .status.averiado { background: #f8edd9; color: #795517; }
+        .status.no-habitable { background: #f3e7d5; color: #765121; }
+        .table-link { color: var(--green); font-weight: 700; }
+        .delivery-status { display: inline-block; padding: 4px 7px; border-radius: 3px; background: #f4ead8; color: #78571f; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .delivery-status.delivered { background: #e2eee5; color: #285d4b; }
+        .delivery-date { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+        .delivery-button { min-height: 30px; padding: 5px 8px; border: 1px solid var(--green); border-radius: 4px; background: transparent; color: var(--green-dark); cursor: pointer; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .delivery-button:hover { background: #e6ece4; }
+        .delivery-button:disabled { cursor: wait; opacity: .55; }
+        .delete-button { padding: 6px 9px; border: 1px solid #d9b6ad; border-radius: 4px; background: transparent; color: #8d4032; cursor: pointer; font-size: 11px; font-weight: 700; }
+        .delete-button:hover { background: #fbe8e4; }
+        .delete-button:disabled { cursor: wait; opacity: .55; }
+        .action-message { min-height: 0; margin: 0; color: var(--muted); font-size: 12px; }
+        .action-message:not(:empty) { margin: -4px 0 12px; }
+        .empty-state, .error-state { padding: 32px 18px; text-align: center; color: var(--muted); font-size: 13px; }
+        .error-state { color: #843f31; }
+        .updated { margin: 11px 0 0; color: var(--muted); font-size: 11px; }
+
+        @media (max-width: 850px) {
+            .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .analysis { grid-template-columns: 1fr; gap: 22px; }
+            .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 560px) {
+            .page { width: min(100% - 28px, 1280px); padding-top: 18px; }
+            .intro { align-items: start; flex-direction: column; padding-top: 26px; }
+            h1 { font-size: 32px; }
+            .actions { width: 100%; }
+            .actions .button { flex: 1; }
+            .stats { gap: 8px; }
+            .stat { min-height: 96px; padding: 13px; }
+            .stat-value { font-size: 30px; }
+            .filters { grid-template-columns: 1fr; }
+            .records-heading { align-items: start; flex-direction: column; gap: 3px; }
+            .help-summary { grid-template-columns: 1fr; }
+            .bar-row { grid-template-columns: 100px 1fr 24px; gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <header class="masthead">
+            <div class="brand"><span class="brand-mark" aria-hidden="true">+</span><span>ATENCIÓN A FAMILIAS</span></div>
+            <a class="back-link" href="/">Volver al formulario</a>
+        </header>
+
+        <section class="intro" aria-labelledby="page-title">
+            <div>
+                <p class="eyebrow">Datos recopilados</p>
+                <h1 id="page-title">Familias afectadas</h1>
+                <p>Resumen actualizado directamente desde la base de datos local.</p>
+            </div>
+            <div class="actions">
+                <button class="button" id="refresh-button" type="button">Actualizar</button>
+                <a class="button primary" href="/api/familias/export.xlsx">Descargar Excel</a>
+            </div>
+        </section>
+
+        <section class="stats" aria-label="Indicadores principales">
+            <article class="stat"><p class="stat-label">Familias registradas</p><p class="stat-value" id="total-count">-</p></article>
+            <article class="stat"><p class="stat-label">Viviendas destruidas</p><p class="stat-value" id="destroyed-count">-</p></article>
+            <article class="stat"><p class="stat-label">Requieren vivienda nueva</p><p class="stat-value" id="new-home-count">-</p></article>
+            <article class="stat"><p class="stat-label">Con geolocalización</p><p class="stat-value" id="located-count">-</p></article>
+            <article class="stat"><p class="stat-label">Ayudas entregadas</p><p class="stat-value" id="delivered-count">-</p></article>
+        </section>
+
+        <section class="analysis" aria-label="Resumen por categoría">
+            <div>
+                <h2>Estado de las viviendas</h2>
+                <p class="panel-note">Distribución de los daños registrados</p>
+                <div class="bar-list" id="status-chart"></div>
+            </div>
+            <div>
+                <h2>Ayuda solicitada</h2>
+                <p class="panel-note">Familias por tipo de apoyo</p>
+                <ul class="help-summary" id="help-summary"></ul>
+            </div>
+        </section>
+
+        <section class="records delivered-section" aria-labelledby="delivered-title">
+            <div class="records-heading">
+                <h2 id="delivered-title">Personas que ya recibieron ayuda</h2>
+                <p id="delivered-result-count" aria-live="polite">Cargando datos…</p>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Identificación</th>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">Teléfono</th>
+                            <th scope="col">Ayuda solicitada</th>
+                            <th scope="col">Fecha de entrega</th>
+                        </tr>
+                    </thead>
+                    <tbody id="delivered-rows"><tr><td class="empty-state" colspan="5">Cargando datos…</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="records" aria-labelledby="records-title">
+            <div class="records-heading">
+                <h2 id="records-title">Registros</h2>
+                <p id="result-count" aria-live="polite">Cargando datos…</p>
+            </div>
+            <div class="filters" aria-label="Filtros de registros">
+                <input id="search-input" type="search" placeholder="Buscar nombre, identificación, teléfono o dirección" aria-label="Buscar registros">
+                <select id="status-filter" aria-label="Filtrar por estado">
+                    <option value="">Todos los estados</option>
+                    <option value="destruido">Destruido</option>
+                    <option value="no_habitable">No habitable</option>
+                    <option value="averiado">Averiado</option>
+                </select>
+                <select id="location-filter" aria-label="Filtrar por ubicación">
+                    <option value="">Urbana y rural</option>
+                    <option value="urbana">Urbana</option>
+                    <option value="rural">Rural</option>
+                </select>
+                <select id="help-filter" aria-label="Filtrar por ayuda">
+                    <option value="">Todos los tipos de ayuda</option>
+                    <option value="vivienda_nueva">Vivienda nueva</option>
+                    <option value="materiales_construccion">Materiales de construcción</option>
+                    <option value="otra_ayuda">Otra ayuda</option>
+                    <option value="no_necesita">No necesita</option>
+                </select>
+                <select id="delivery-filter" aria-label="Filtrar por entrega de ayuda">
+                    <option value="">Ayuda entregada y pendiente</option>
+                    <option value="delivered">Ayuda entregada</option>
+                    <option value="pending">Pendiente de entrega</option>
+                </select>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Identificación</th>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">Teléfono</th>
+                            <th scope="col">Dirección</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Ubicación</th>
+                            <th scope="col">Ayuda</th>
+                            <th scope="col">Entrega</th>
+                            <th scope="col">Imagen</th>
+                            <th scope="col">Registrado</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="record-rows"><tr><td class="empty-state" colspan="11">Cargando registros…</td></tr></tbody>
+                </table>
+            </div>
+            <p class="action-message" id="action-message" role="status" aria-live="polite"></p>
+            <p class="updated" id="updated-at"></p>
+        </section>
+    </main>
+
+    <script>
+        const statusLabels = {
+            destruido: "Destruido",
+            no_habitable: "No habitable",
+            averiado: "Averiado"
+        };
+        const locationLabels = { urbana: "Urbana", rural: "Rural" };
+        const helpLabels = {
+            vivienda_nueva: "Vivienda nueva",
+            materiales_construccion: "Materiales de construcción",
+            otra_ayuda: "Otra ayuda",
+            no_necesita: "No necesita"
+        };
+        const statusOrder = ["destruido", "no_habitable", "averiado"];
+        let records = [];
+
+        function setCell(row, value) {
+            const cell = document.createElement("td");
+            cell.textContent = value || "—";
+            row.append(cell);
+            return cell;
+        }
+
+        function renderSummary() {
+            const count = (key, value) => records.filter((record) => record[key] === value).length;
+            document.getElementById("total-count").textContent = records.length;
+            document.getElementById("destroyed-count").textContent = count("estado_bien", "destruido");
+            document.getElementById("new-home-count").textContent = count("tipo_ayuda", "vivienda_nueva");
+            document.getElementById("located-count").textContent = records.filter((record) => record.latitud !== null && record.longitud !== null).length;
+            document.getElementById("delivered-count").textContent = records.filter((record) => record.ayuda_entregada).length;
+
+            const chart = document.getElementById("status-chart");
+            chart.replaceChildren();
+            for (const status of statusOrder) {
+                const value = count("estado_bien", status);
+                const row = document.createElement("div");
+                row.className = "bar-row";
+                const label = document.createElement("span");
+                label.className = "bar-label";
+                label.textContent = statusLabels[status];
+                const track = document.createElement("div");
+                track.className = "bar-track";
+                const fill = document.createElement("div");
+                fill.className = "bar-fill";
+                fill.style.width = records.length ? `${value / records.length * 100}%` : "0%";
+                track.append(fill);
+                const total = document.createElement("span");
+                total.className = "bar-value";
+                total.textContent = value;
+                row.append(label, track, total);
+                chart.append(row);
+            }
+
+            const helpSummary = document.getElementById("help-summary");
+            helpSummary.replaceChildren();
+            for (const [value, label] of Object.entries(helpLabels)) {
+                const item = document.createElement("li");
+                const name = document.createElement("span");
+                name.textContent = label;
+                const total = document.createElement("strong");
+                total.textContent = count("tipo_ayuda", value);
+                item.append(name, total);
+                helpSummary.append(item);
+            }
+        }
+
+        function filteredRecords() {
+            const query = document.getElementById("search-input").value.trim().toLocaleLowerCase();
+            const status = document.getElementById("status-filter").value;
+            const location = document.getElementById("location-filter").value;
+            const help = document.getElementById("help-filter").value;
+            const delivery = document.getElementById("delivery-filter").value;
+            return records.filter((record) => {
+                const searchable = [record.numero_identificacion, record.nombre_completo, record.numero_telefono, record.direccion_vivienda]
+                    .join(" ").toLocaleLowerCase();
+                return (!query || searchable.includes(query))
+                    && (!status || record.estado_bien === status)
+                    && (!location || record.ubicacion_vivienda === location)
+                    && (!help || record.tipo_ayuda === help)
+                    && (!delivery || (delivery === "delivered" ? Boolean(record.ayuda_entregada) : !record.ayuda_entregada));
+            });
+        }
+
+        function formatDate(value) {
+            if (!value) return "—";
+            const date = new Date(`${value.replace(" ", "T")}Z`);
+            return Number.isNaN(date.getTime()) ? value : date.toLocaleString("es");
+        }
+
+        function renderDeliveredRows() {
+            const rows = document.getElementById("delivered-rows");
+            const deliveredRecords = records.filter((record) => record.ayuda_entregada);
+            rows.replaceChildren();
+            document.getElementById("delivered-result-count").textContent = `${deliveredRecords.length} personas atendidas`;
+            if (!deliveredRecords.length) {
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+                cell.className = "empty-state";
+                cell.colSpan = 5;
+                cell.textContent = "Aún no hay ayudas marcadas como entregadas.";
+                row.append(cell);
+                rows.append(row);
+                return;
+            }
+
+            for (const record of deliveredRecords) {
+                const row = document.createElement("tr");
+                setCell(row, record.numero_identificacion);
+                setCell(row, record.nombre_completo);
+                setCell(row, record.numero_telefono);
+                setCell(row, helpLabels[record.tipo_ayuda] || record.tipo_ayuda);
+                setCell(row, formatDate(record.ayuda_entregada_en));
+                rows.append(row);
+            }
+        }
+
+        function renderRows() {
+            const rows = document.getElementById("record-rows");
+            const filtered = filteredRecords();
+            rows.replaceChildren();
+            document.getElementById("result-count").textContent = `${filtered.length} de ${records.length} registros`;
+
+            if (!filtered.length) {
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+                cell.className = "empty-state";
+                cell.colSpan = 11;
+                cell.textContent = records.length ? "No hay registros que coincidan con esos filtros." : "Aún no hay familias registradas.";
+                row.append(cell);
+                rows.append(row);
+                return;
+            }
+
+            for (const record of filtered) {
+                const row = document.createElement("tr");
+                setCell(row, record.numero_identificacion);
+                setCell(row, record.nombre_completo);
+                setCell(row, record.numero_telefono);
+                setCell(row, record.direccion_vivienda);
+                const statusCell = setCell(row, "");
+                const status = document.createElement("span");
+                status.className = `status ${record.estado_bien.replaceAll("_", "-")}`;
+                status.textContent = statusLabels[record.estado_bien] || record.estado_bien;
+                statusCell.append(status);
+                setCell(row, locationLabels[record.ubicacion_vivienda] || record.ubicacion_vivienda);
+                setCell(row, helpLabels[record.tipo_ayuda] || record.tipo_ayuda);
+                const deliveryCell = setCell(row, "");
+                const deliveryStatus = document.createElement("span");
+                deliveryStatus.className = `delivery-status${record.ayuda_entregada ? " delivered" : ""}`;
+                deliveryStatus.textContent = record.ayuda_entregada ? "Entregada" : "Pendiente";
+                deliveryCell.append(deliveryStatus);
+                if (record.ayuda_entregada_en) {
+                    const deliveredDate = document.createElement("span");
+                    deliveredDate.className = "delivery-date";
+                    deliveredDate.textContent = formatDate(record.ayuda_entregada_en);
+                    deliveryCell.append(deliveredDate);
+                }
+                const imageCell = setCell(row, "");
+                if (record.imagen_path) {
+                    const link = document.createElement("a");
+                    link.className = "table-link";
+                    link.href = record.imagen_path;
+                    link.target = "_blank";
+                    link.rel = "noopener";
+                    link.textContent = "Ver imagen";
+                    imageCell.append(link);
+                }
+                setCell(row, formatDate(record.creado_en));
+                const actionCell = document.createElement("td");
+                if (record.tipo_ayuda !== "no_necesita") {
+                    const deliveryButton = document.createElement("button");
+                    deliveryButton.className = "delivery-button";
+                    deliveryButton.type = "button";
+                    deliveryButton.textContent = record.ayuda_entregada ? "Revertir entrega" : "Marcar entregada";
+                    deliveryButton.addEventListener("click", () => updateDelivery(record, !record.ayuda_entregada, deliveryButton));
+                    actionCell.append(deliveryButton);
+                }
+                const deleteButton = document.createElement("button");
+                deleteButton.className = "delete-button";
+                deleteButton.type = "button";
+                deleteButton.textContent = "Eliminar";
+                deleteButton.setAttribute("aria-label", `Eliminar censo de ${record.nombre_completo}`);
+                deleteButton.addEventListener("click", () => deleteRecord(record, deleteButton));
+                actionCell.append(deleteButton);
+                row.append(actionCell);
+                rows.append(row);
+            }
+        }
+
+        async function updateDelivery(record, delivered, button) {
+            const message = document.getElementById("action-message");
+            button.disabled = true;
+            message.textContent = delivered ? "Registrando entrega..." : "Revirtiendo entrega...";
+            try {
+                const response = await fetch(`/api/familias/${record.id}/entrega`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ entregada: delivered })
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || "No se pudo actualizar la entrega.");
+                await loadRecords();
+                message.textContent = delivered ? "Ayuda marcada como entregada." : "Entrega revertida; vuelve a quedar pendiente.";
+            } catch (error) {
+                message.textContent = error.message || "No se pudo actualizar la entrega.";
+                button.disabled = false;
+            }
+        }
+
+        async function deleteRecord(record, button) {
+            const confirmed = window.confirm(`¿Eliminar el censo de ${record.nombre_completo}? Esta acción no se puede deshacer.`);
+            if (!confirmed) return;
+
+            const message = document.getElementById("action-message");
+            button.disabled = true;
+            message.textContent = "Eliminando registro...";
+            try {
+                const response = await fetch(`/api/familias/${record.id}`, { method: "DELETE" });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || "No se pudo eliminar el registro.");
+                await loadRecords();
+                message.textContent = result.imageRemoved
+                    ? "Censo eliminado correctamente."
+                    : "El censo se eliminó, pero no se pudo borrar su archivo de imagen.";
+            } catch (error) {
+                message.textContent = error.message || "No se pudo eliminar el registro.";
+                button.disabled = false;
+            }
+        }
+
+        async function loadRecords() {
+            const button = document.getElementById("refresh-button");
+            button.disabled = true;
+            try {
+                const response = await fetch("/api/familias", { cache: "no-store" });
+                if (!response.ok) throw new Error("No se pudieron cargar los registros.");
+                const result = await response.json();
+                records = result.records;
+                renderSummary();
+                renderDeliveredRows();
+                renderRows();
+                document.getElementById("updated-at").textContent = `Actualizado: ${new Date().toLocaleString("es")}`;
+            } catch (error) {
+                const rows = document.getElementById("record-rows");
+                rows.replaceChildren();
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+                cell.className = "error-state";
+                cell.colSpan = 11;
+                cell.textContent = error.message;
+                row.append(cell);
+                rows.append(row);
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        for (const control of document.querySelectorAll("#search-input, #status-filter, #location-filter, #help-filter, #delivery-filter")) {
+            control.addEventListener("input", renderRows);
+            control.addEventListener("change", renderRows);
+        }
+        document.getElementById("refresh-button").addEventListener("click", loadRecords);
+        loadRecords();
+    </script>
+</body>
+</html>

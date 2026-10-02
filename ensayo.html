@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f3f2ec">
+    <title>Registro de familias afectadas</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #202925;
+            --muted: #69746e;
+            --paper: #f3f2ec;
+            --panel: #fffefa;
+            --line: #d9ddd5;
+            --green: #285d4b;
+            --green-dark: #1c4437;
+            --lime: #d6e779;
+            --coral: #c4654d;
+            --focus: #d39233;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: "Aptos", "Segoe UI", sans-serif;
+            line-height: 1.5;
+        }
+
+        .page {
+            width: min(100% - 40px, 1040px);
+            margin: 0 auto;
+            padding: 36px 0 64px;
+        }
+
+        .masthead {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding-bottom: 22px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: .02em;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            place-items: center;
+            border-radius: 10px;
+            background: var(--green);
+            color: var(--lime);
+            font-size: 20px;
+        }
+
+        .record-tag {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .header-meta {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .dashboard-link {
+            color: var(--green);
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration-thickness: 1px;
+            text-underline-offset: 3px;
+        }
+
+        .dashboard-link:hover { color: var(--green-dark); }
+
+        .intro {
+            display: grid;
+            grid-template-columns: 1fr minmax(200px, 270px);
+            align-items: end;
+            gap: 28px;
+            padding: 38px 0 30px;
+        }
+
+        .eyebrow {
+            margin: 0 0 8px;
+            color: var(--coral);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            max-width: 620px;
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(34px, 5vw, 54px);
+            font-weight: 500;
+            line-height: 1.05;
+        }
+
+        .intro-note {
+            margin: 0 0 4px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        form {
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--panel);
+            box-shadow: 0 16px 42px rgb(32 41 37 / 6%);
+        }
+
+        .form-section {
+            padding: 28px clamp(20px, 4vw, 42px) 34px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 23px;
+        }
+
+        .section-number {
+            color: var(--coral);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 19px;
+        }
+
+        h2 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .fields {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px 24px;
+        }
+
+        .field { min-width: 0; }
+        .field-wide { grid-column: 1 / -1; }
+
+        label, legend {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .required { color: var(--coral); }
+
+        input[type="text"], input[type="tel"], input[type="number"], textarea {
+            width: 100%;
+            min-height: 46px;
+            padding: 11px 13px;
+            border: 1px solid #cbd1c9;
+            border-radius: 5px;
+            background: #fff;
+            color: var(--ink);
+            font: inherit;
+            font-size: 14px;
+        }
+
+        #nombre, #direccion { text-transform: uppercase; }
+
+        textarea { min-height: 86px; resize: vertical; }
+
+        input:focus-visible, textarea:focus-visible, button:focus-visible, .choice:focus-within {
+            outline: 3px solid rgb(211 146 51 / 35%);
+            outline-offset: 2px;
+            border-color: var(--focus);
+        }
+
+        fieldset {
+            min-width: 0;
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+
+        .choices {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 9px;
+        }
+
+        .choices.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .choices.help { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+        .choice {
+            position: relative;
+            display: flex;
+            min-height: 45px;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: border-color .15s ease, background .15s ease;
+        }
+
+        .choice:has(input:checked) {
+            border-color: var(--green);
+            background: #edf3ed;
+        }
+
+        .choice input { accent-color: var(--green); }
+
+        .upload-layout {
+            display: grid;
+            grid-template-columns: 1fr minmax(220px, 300px);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .file-picker {
+            display: flex;
+            min-height: 126px;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+            padding: 18px;
+            border: 1px dashed #aab6a8;
+            border-radius: 6px;
+            background: #f8f9f3;
+            cursor: pointer;
+        }
+
+        .file-picker strong { font-size: 14px; }
+        .file-picker span, .field-hint { color: var(--muted); font-size: 12px; }
+        .file-picker input { max-width: 100%; margin-top: 6px; font: inherit; font-size: 12px; }
+
+        .location-box {
+            padding: 16px;
+            border-radius: 6px;
+            background: #f0f2eb;
+        }
+
+        .location-box p { margin: 0 0 12px; font-size: 13px; font-weight: 700; }
+
+        .location-button {
+            min-height: 40px;
+            padding: 9px 12px;
+            border: 1px solid var(--green);
+            border-radius: 5px;
+            background: transparent;
+            color: var(--green-dark);
+            cursor: pointer;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .location-button:hover { background: #e2eadf; }
+        .location-status { min-height: 18px; margin: 9px 0 0 !important; color: var(--muted); font-size: 12px !important; font-weight: 400 !important; }
+        .coordinate-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+        .coordinate-fields label { margin-bottom: 5px; font-size: 11px; }
+        .coordinate-fields input { min-height: 38px; padding: 8px; font-size: 13px; }
+        .location-hint { margin: 11px 0 0 !important; color: var(--muted); font-size: 11px !important; font-weight: 400 !important; }
+
+        .preview {
+            display: none;
+            max-width: 100%;
+            max-height: 230px;
+            margin-top: 14px;
+            border-radius: 5px;
+            object-fit: cover;
+        }
+
+        .privacy-note {
+            margin: 18px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .form-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 21px clamp(20px, 4vw, 42px);
+            background: #f8f8f2;
+        }
+
+        .form-footer p { max-width: 540px; margin: 0; color: var(--muted); font-size: 12px; }
+
+        .submit-button {
+            min-height: 46px;
+            flex: 0 0 auto;
+            padding: 11px 20px;
+            border: 0;
+            border-radius: 5px;
+            background: var(--green);
+            color: white;
+            cursor: pointer;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .submit-button:hover { background: var(--green-dark); }
+        .form-message { display: none; margin: 0; padding: 14px 20px; background: #fff2da; color: #62440e; font-size: 13px; }
+        .form-message[data-state="success"] { background: #e7f1e7; color: #1c4437; }
+        .form-message[data-state="error"] { background: #fbe8e4; color: #843f31; }
+
+        @media (max-width: 650px) {
+            .page { width: min(100% - 28px, 1040px); padding-top: 20px; }
+            .header-meta { align-items: flex-end; flex-direction: column; gap: 4px; }
+            .record-tag { max-width: 150px; text-align: right; }
+            .intro { grid-template-columns: 1fr; gap: 12px; padding: 30px 0 23px; }
+            .intro-note { max-width: 460px; }
+            .fields, .upload-layout { grid-template-columns: 1fr; }
+            .choices { grid-template-columns: 1fr; }
+            .choices.two, .choices.help { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .form-section { padding-top: 23px; padding-bottom: 26px; }
+            .form-footer { align-items: stretch; flex-direction: column; }
+            .submit-button { width: 100%; }
+        }
+
+        @media (max-width: 380px) {
+            .choices.two, .choices.help { grid-template-columns: 1fr; }
+            .brand { font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <header class="masthead">
+            <div class="brand"><span class="brand-mark" aria-hidden="true">+</span><span>ATENCIÓN A FAMILIAS</span></div>
+            <div class="header-meta">
+                <span class="record-tag">Registro de afectaciones por terremoto</span>
+                <a class="dashboard-link" href="/dashboard" target="_blank" rel="noopener">Ver dashboard</a>
+            </div>
+        </header>
+
+        <section class="intro" aria-labelledby="page-title">
+            <div>
+                <p class="eyebrow">Evaluación de daños y necesidades</p>
+                <h1 id="page-title">Registro de familias afectadas</h1>
+            </div>
+            <p class="intro-note">Complete los datos de la familia y de la vivienda para orientar la respuesta de apoyo.</p>
+        </section>
+
+        <form id="family-form">
+            <section class="form-section" aria-labelledby="identity-title">
+                <div class="section-heading"><span class="section-number">01</span><h2 id="identity-title">Datos de contacto</h2></div>
+                <div class="fields">
+                    <div class="field">
+                        <label for="identificacion">Número de identificación <span class="required" aria-hidden="true">*</span></label>
+                        <input id="identificacion" name="numero_identificacion" type="text" inputmode="numeric" pattern="[0-9]{6,10}" minlength="6" maxlength="10" title="Ingrese entre 6 y 10 dígitos, sin letras ni símbolos." autocomplete="off" required>
+                    </div>
+                    <div class="field">
+                        <label for="telefono">Número de teléfono <span class="required" aria-hidden="true">*</span></label>
+                        <input id="telefono" name="numero_telefono" type="tel" autocomplete="tel" required>
+                    </div>
+                    <div class="field field-wide">
+                        <label for="nombre">Nombre completo <span class="required" aria-hidden="true">*</span></label>
+                        <input id="nombre" name="nombre_completo" type="text" autocomplete="name" required>
+                    </div>
+                    <div class="field field-wide">
+                        <label for="direccion">Dirección de la vivienda <span class="required" aria-hidden="true">*</span></label>
+                        <textarea id="direccion" name="direccion_vivienda" autocomplete="street-address" required></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section" aria-labelledby="housing-title">
+                <div class="section-heading"><span class="section-number">02</span><h2 id="housing-title">Evaluación de la vivienda</h2></div>
+                <div class="fields">
+                    <fieldset class="field field-wide">
+                        <legend>Estado del bien <span class="required" aria-hidden="true">*</span></legend>
+                        <div class="choices">
+                            <label class="choice"><input type="radio" name="estado_bien" value="destruido" required> Destruido</label>
+                            <label class="choice"><input type="radio" name="estado_bien" value="no_habitable"> No habitable</label>
+                            <label class="choice"><input type="radio" name="estado_bien" value="averiado"> Averiado</label>
+                        </div>
+                    </fieldset>
+                    <fieldset class="field field-wide">
+                        <legend>Ubicación de la vivienda <span class="required" aria-hidden="true">*</span></legend>
+                        <div class="choices two">
+                            <label class="choice"><input type="radio" name="ubicacion_vivienda" value="urbana" required> Urbana</label>
+                            <label class="choice"><input type="radio" name="ubicacion_vivienda" value="rural"> Rural</label>
+                        </div>
+                    </fieldset>
+                    <fieldset class="field field-wide">
+                        <legend>Tipo de ayuda requerida <span class="required" aria-hidden="true">*</span></legend>
+                        <div class="choices help">
+                            <label class="choice"><input type="radio" name="tipo_ayuda" value="vivienda_nueva" required> Vivienda nueva</label>
+                            <label class="choice"><input type="radio" name="tipo_ayuda" value="materiales_construccion"> Materiales de construcción</label>
+                            <label class="choice"><input type="radio" name="tipo_ayuda" value="otra_ayuda"> Otra ayuda</label>
+                            <label class="choice"><input type="radio" name="tipo_ayuda" value="no_necesita"> No necesita</label>
+                        </div>
+                    </fieldset>
+                </div>
+            </section>
+
+            <section class="form-section" aria-labelledby="evidence-title">
+                <div class="section-heading"><span class="section-number">03</span><h2 id="evidence-title">Fotografía y ubicación</h2></div>
+                <div class="upload-layout">
+                    <div class="field">
+                        <label class="file-picker" for="imagen">
+                            <strong>Adjuntar imagen de la vivienda</strong>
+                            <span>JPG, PNG, GIF o WEBP, hasta 8 MB. Campo opcional.</span>
+                            <input id="imagen" name="imagen" type="file" accept="image/jpeg,image/png,image/gif,image/webp" capture="environment">
+                        </label>
+                        <img class="preview" id="image-preview" alt="Vista previa de la fotografía seleccionada">
+                    </div>
+                    <div class="location-box">
+                        <p>Coordenadas de la vivienda</p>
+                        <button class="location-button" id="location-button" type="button">Obtener ubicación</button>
+                        <p class="location-status" id="location-status" aria-live="polite">Sin coordenadas registradas</p>
+                        <div class="coordinate-fields">
+                            <div>
+                                <label for="latitud">Latitud</label>
+                                <input id="latitud" name="latitud" type="number" step="any" inputmode="decimal" placeholder="Ej. 14.6349">
+                            </div>
+                            <div>
+                                <label for="longitud">Longitud</label>
+                                <input id="longitud" name="longitud" type="number" step="any" inputmode="decimal" placeholder="Ej. -90.5069">
+                            </div>
+                        </div>
+                        <p class="location-hint">Si el GPS no está disponible, puede ingresar las coordenadas manualmente.</p>
+                    </div>
+                </div>
+                <p class="privacy-note">La ubicación se solicita con su permiso. Las coordenadas y la imagen se guardan junto con el registro; la ubicación no modifica los metadatos de la imagen.</p>
+            </section>
+
+            <div class="form-footer">
+                <p>Los campos marcados con <span class="required">*</span> son obligatorios. Al guardar, los datos se registran en la base de datos local.</p>
+                <button class="submit-button" type="submit">Guardar registro</button>
+            </div>
+            <p class="form-message" id="form-message" role="status"></p>
+        </form>
+    </main>
+
+    <script>
+        const imageInput = document.getElementById("imagen");
+        const imagePreview = document.getElementById("image-preview");
+        const locationStatus = document.getElementById("location-status");
+        const formMessage = document.getElementById("form-message");
+
+        let previewUrl;
+
+        imageInput.addEventListener("change", () => {
+            const image = imageInput.files[0];
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+            if (!image) {
+                imagePreview.removeAttribute("src");
+                imagePreview.style.display = "none";
+                return;
+            }
+
+            previewUrl = URL.createObjectURL(image);
+            imagePreview.src = previewUrl;
+            imagePreview.style.display = "block";
+        });
+
+        document.getElementById("location-button").addEventListener("click", () => {
+            if (!window.isSecureContext) {
+                locationStatus.textContent = "El GPS requiere HTTPS en el móvil. Puede ingresar las coordenadas manualmente.";
+                return;
+            }
+            if (!navigator.geolocation) {
+                locationStatus.textContent = "Este navegador no permite obtener la ubicación.";
+                return;
+            }
+
+            locationStatus.textContent = "Solicitando permiso de ubicación...";
+            navigator.geolocation.getCurrentPosition(
+                ({ coords }) => {
+                    document.getElementById("latitud").value = coords.latitude;
+                    document.getElementById("longitud").value = coords.longitude;
+                    locationStatus.textContent = `${coords.latitude.toFixed(6)}, ${coords.longitude.toFixed(6)}`;
+                },
+                () => {
+                    locationStatus.textContent = "No se obtuvo la ubicación. Revise los permisos del navegador.";
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        });
+
+        document.getElementById("family-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const submitButton = form.querySelector(".submit-button");
+            submitButton.disabled = true;
+            formMessage.dataset.state = "";
+            formMessage.textContent = "Guardando registro...";
+            formMessage.style.display = "block";
+
+            try {
+                const response = await fetch("/api/familias", {
+                    method: "POST",
+                    body: new FormData(form)
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || "No se pudo guardar el registro.");
+
+                formMessage.dataset.state = "success";
+                formMessage.textContent = `Registro #${result.id} guardado correctamente.`;
+                form.reset();
+                if (previewUrl) URL.revokeObjectURL(previewUrl);
+                previewUrl = null;
+                imagePreview.removeAttribute("src");
+                imagePreview.style.display = "none";
+                locationStatus.textContent = "Sin coordenadas registradas";
+            } catch (error) {
+                formMessage.dataset.state = "error";
+                formMessage.textContent = error.message || "No se pudo conectar con el servidor.";
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
