@@ -30,7 +30,7 @@ FIELD_LIMITS = {
     "numero_identificacion": 10,
     "nombre_completo": 200,
     "numero_telefono": 40,
-    "direccion_vivienda": 1000,
+    "direccion_vivienda": 20,
 }
 ALLOWED_VALUES = {
     "estado_bien": {"destruido", "no_habitable", "averiado"},
